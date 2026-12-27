@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: shop-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/shop}
+    username: ${DB_USERNAME:shop}
+    password: ${DB_PASSWORD:shop}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false # 1.9 units is an error, not 1
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+
+app:
+  jwt:
+    # Base64-encoded key of at least 256 bits. Generate one with: openssl rand -base64 32
+    secret: ${JWT_SECRET}
+    expiration: ${JWT_EXPIRATION:PT60M}
+    issuer: shop-api
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  seed:
+    # Demo accounts with well-known passwords. Off unless asked for; only for local demos.
+    enabled: ${SEED_USERS:false}
+    admin-email: ${SEED_ADMIN_EMAIL:admin@shop.dev}
+    admin-password: ${SEED_ADMIN_PASSWORD:Admin123!}
+    user-email: ${SEED_USER_EMAIL:user@shop.dev}
+    user-password: ${SEED_USER_PASSWORD:User1234!}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

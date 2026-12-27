@@ -1,0 +1,16 @@
+# Java
+backend/target/
+*.class
+# Node
+frontend/node_modules/
+frontend/dist/
+# Env and IDE
+.env
+frontend/.env
+.idea/
+.vscode/
+*.iml
+.DS_Store
+tsconfig.tsbuildinfo
+# Assignment brief (not ours to publish)
+Case Fullstack Dev Java React.pdf

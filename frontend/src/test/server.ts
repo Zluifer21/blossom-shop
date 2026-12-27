@@ -1,0 +1,5 @@
+import { setupServer } from 'msw/node'
+
+/** Fake API for component tests. Each test adds the handlers it needs. */
+export const server = setupServer()
+export const API = 'http://localhost:8080/api'
