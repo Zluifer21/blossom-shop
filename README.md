@@ -2,18 +2,27 @@
 
 A small e-commerce app to manage products, users and orders. The API is Spring Boot with PostgreSQL and JWT security; the web app is React with TypeScript.
 
-Users can register, log in, search the catalog by name, category and price, look at a product, fill a cart and place an order, then see their order history. Admins can create, update and delete products through the API.
+Users can register, log in, search the catalog by name, category and price, look at a product, fill a cart and place an order, then see their order history. Admins can create, update and delete products, change stock and upload photos, from the web app or the API.
 
 > Answers to the theory questions are in [`docs/THEORY.md`](docs/THEORY.md).
 
 ## Live demo
 
-- Web app: https://blossom-shop-phi.vercel.app
-- API docs (Swagger): https://blossom-shop-api.onrender.com/swagger-ui.html
+| What | Link |
+| --- | --- |
+| Web app | https://blossom-shop-phi.vercel.app |
+| API docs (Swagger) | https://blossom-shop-api.onrender.com/swagger-ui.html |
 
-Sign in with `user@shop.dev` / `User1234!`, or register your own account. The admin password of the live demo is different from the local one and is shared privately.
+**To get in:** open the web app, press **Log in** and use `user@shop.dev` / `User1234!`, or register your own account. Administrators also get an **Admin** link to manage products; the admin password of the live demo is different from the local one and is shared privately.
 
 The API runs on a free plan that sleeps when idle, so the first request can take a minute or more. The web app says so, waits for the server and then repeats the request if that is safe (reads, login and checkout).
+
+**En español:** abre la web, pulsa **Log in** y entra con `user@shop.dev` / `User1234!`, o crea tu cuenta. La primera carga puede tardar un minuto porque el servidor gratuito se suspende. La contraseña de administrador se comparte en privado.
+
+## Deployment and screenshots
+
+- How it is deployed (Vercel, Render, Neon, Cloudinary): [English](docs/DEPLOYMENT.md) · [Español](docs/DEPLOYMENT.es.md)
+- [Screenshots of the complete flow](docs/screenshots/README.md)
 
 ## Stack
 
@@ -139,7 +148,7 @@ cd backend
 
 - 91 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
 - Integration tests use Testcontainers when Docker is running. Without Docker, point them at an empty database with `TEST_DB_URL=jdbc:postgresql://localhost:5432/shop_test` (plus `TEST_DB_USERNAME` and `TEST_DB_PASSWORD`). With neither, they are skipped and the rest still runs.
-- Coverage report: `backend/target/site/jacoco/index.html`. Line coverage is about 97% with the integration tests. The build fails under 80%. Only the main class and the `config` package are excluded.
+- Coverage report: `backend/target/site/jacoco/index.html`. Line coverage is about 94% with the integration tests. The build fails under 80%. Only the main class and the `config` package are excluded.
 
 **Frontend**
 
@@ -212,6 +221,6 @@ frontend/
     components/  layout, loader, error and empty states, protected route
     providers/   auth and cart contexts, cart reducer
     lib/         API client, types, formatting, useAsync
-docs/            theory answers, screenshots
+docs/            theory answers, deployment guide, screenshots
 compose.yaml     db, backend and frontend
 ```
