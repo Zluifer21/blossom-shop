@@ -8,8 +8,9 @@ In this project each aggregate has one Spring Data repository interface:
 
 - `UserRepository extends JpaRepository<User, Long>` with `findByEmailIgnoreCase` and `existsByEmailIgnoreCase`.
 - `ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product>`. The dynamic search is built from small `Specification`s in `ProductSpecifications`, and `findAll(Specification, Pageable)` is overridden with an `@EntityGraph` so the category comes in the same query.
-- `OrderRepository` with `findByUserIdOrderByCreatedAtDescIdDesc` and `findByIdAndUserId`, both with an entity graph for items and products. Scoping by user in the query itself is what keeps one user from reading another's orders.
+- `OrderRepository` with `findByUserIdOrderByCreatedAtDescIdDesc`, `findByIdAndUserId` and `findByUserIdAndIdempotencyKey`, all with an entity graph for items and products. Scoping by user in the query itself is what keeps one user from reading another's orders.
 - `CategoryRepository` for the catalog's categories.
+- `RefreshTokenRepository`, which locks the row while a session is renewed.
 
 Spring Data generates the implementations at startup. Services (`AuthService`, `ProductService`, `OrderService`) depend only on these interfaces, receive them through the constructor, and own the transactions. Controllers never touch a repository.
 
@@ -39,21 +40,32 @@ Compared with others: **Angular** gives more out of the box (DI, routing, forms,
 
 ## 4. How would you organize your time over 2 days to deliver this assignment?
 
-The plan was to have a working, tested backend at the end of day 1, so day 2 could go to the frontend and documentation, with a list of what to cut if time ran short.
+I would aim for a working, tested backend at the end of day 1, so day 2 can go to the frontend and documentation, with a list of what to cut decided in advance.
 
 **Day 1: backend**
-1. Setup: repository, Spring Boot project, PostgreSQL in Docker Compose, configuration (about 45 minutes).
-2. Schema with Flyway and the entities, including the `Product` hierarchy and `OrderItem` (about 1 hour 15 minutes).
-3. Products: CRUD, search with Specifications, global error handling (about 1 hour).
-4. Registration, login and JWT security (about 1 hour 15 minutes).
-5. Orders: creation in one transaction, history, ownership rules (about 45 minutes).
-6. Tests up to 80% coverage: services, MockMvc controllers, one integration flow (about 1 hour 30 minutes).
+1. Setup: repository, Spring Boot project, PostgreSQL in Docker Compose, configuration.
+2. Schema with Flyway and the entities, including the `Product` hierarchy and `OrderItem`.
+3. Products: CRUD, search with Specifications, global error handling.
+4. Registration, login and JWT security.
+5. Orders: creation in one transaction, history, ownership rules.
+6. Tests up to 80% coverage: services, MockMvc controllers, one integration flow.
 
 **Day 2: frontend and delivery**
-1. App shell: routing, API client, auth and cart contexts, shared states (about 1 hour).
-2. Login, registration, product list with filters and product detail (about 1 hour).
-3. Cart, checkout and order history, with loading, error and empty states everywhere (about 1 hour 15 minutes).
-4. Docker for the whole app (about 30 minutes).
-5. README, these answers, screenshots and the demo video (about 1 hour 30 minutes).
+1. App shell: routing, API client, auth and cart contexts, shared states.
+2. Login, registration, product list with filters and product detail.
+3. Cart, checkout and order history, with loading, error and empty states everywhere.
+4. Docker for the whole app.
+5. README, these answers, screenshots and the demo video.
 
-Each step should end with a checkpoint (for example, "create an order in Swagger and see it in the history") and a commit, so there is always a working version. If time runs short, the order to cut is: frontend tests, the video (screenshots are allowed), Docker for the app, the category table, Flyway, stock locking and pagination. The required features, JWT, the 80% coverage and the documentation were never on that list, since they carry most of the grade.
+Each step would end with a checkpoint (for example, "create an order in Swagger and see it in the history") and a commit, so there is always a working version.
+
+If time ran short, I would cut in this order:
+
+1. Frontend tests.
+2. The video, since screenshots are accepted.
+3. Docker for the app.
+4. The category table: the category becomes a column, so search by category still works.
+5. Flyway.
+6. Stock locking and pagination.
+
+The required features, JWT, 80% coverage and the documentation would not be cut, since they carry most of the grade.
