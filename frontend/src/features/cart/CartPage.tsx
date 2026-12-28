@@ -6,6 +6,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router'
 import { EmptyState } from '../../components/EmptyState'
+import { ProductArt } from '../../components/ProductArt'
 import { ApiError, errorMessage } from '../../lib/api'
 import { formatPrice } from '../../lib/format'
 import { useAuth } from '../../providers/AuthProvider'
@@ -65,8 +66,9 @@ export function CartPage() {
     <Box>
       <Typography variant="h4" component="h1" gutterBottom>Cart</Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { lg: '1fr 320px' }, gap: 3, alignItems: 'start' }}>
       <TableContainer component={Paper}>
-        <Table aria-label="Cart">
+        <Table aria-label="Cart" sx={{ '& td, & th': { px: { xs: 0.75, sm: 2 } } }}>
           <TableHead>
             <TableRow>
               <TableCell>Product</TableCell>
@@ -79,7 +81,12 @@ export function CartPage() {
           <TableBody>
             {lines.map((line) => (
               <TableRow key={line.productId}>
-                <TableCell>{line.name}</TableCell>
+                <TableCell>
+                  <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                    <ProductArt name={line.name} sx={{ width: 72, flexShrink: 0, display: { xs: 'none', sm: 'grid' } }} />
+                    <Typography sx={{ fontWeight: 600 }}>{line.name}</Typography>
+                  </Stack>
+                </TableCell>
                 <TableCell align="right">{formatPrice(line.price)}</TableCell>
                 <TableCell align="center">
                   <QuantityField line={line} onChange={(quantity) => setQuantity(line.productId, quantity)} />
@@ -95,16 +102,19 @@ export function CartPage() {
           </TableBody>
         </Table>
       </TableContainer>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 3, justifyContent: 'flex-end', alignItems: { sm: 'center' } }}>
-        <Typography variant="h6">Total: {formatPrice(total)}</Typography>
-        <Button variant="outlined" onClick={clear} disabled={placing}>Empty cart</Button>
-        <Button variant="contained" size="large" onClick={checkout} disabled={placing}>
-          {placing ? 'Placing order…' : isAuthenticated ? 'Place order' : 'Log in to place order'}
-        </Button>
-      </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'right' }}>
-        Prices and stock are checked again when you place the order.
-      </Typography>
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="h5" component="p" sx={{ mb: 2 }}>Total: {formatPrice(total)}</Typography>
+        <Stack spacing={1}>
+          <Button variant="contained" size="large" onClick={checkout} disabled={placing}>
+            {placing ? 'Placing order…' : isAuthenticated ? 'Place order' : 'Log in to place order'}
+          </Button>
+          <Button onClick={clear} disabled={placing}>Empty cart</Button>
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+          Prices and stock are checked again when you place the order.
+        </Typography>
+      </Paper>
+      </Box>
     </Box>
   )
 }

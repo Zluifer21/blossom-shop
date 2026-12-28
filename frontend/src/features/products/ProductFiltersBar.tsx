@@ -1,4 +1,5 @@
-import { MenuItem, Paper, Stack, TextField } from '@mui/material'
+import SearchIcon from '@mui/icons-material/Search'
+import { Box, Chip, InputAdornment, Stack, TextField } from '@mui/material'
 import { useEffect, useState } from 'react'
 import type { Category } from '../../lib/types'
 import type { ProductFilters } from './api'
@@ -39,26 +40,35 @@ export function ProductFiltersBar({ value, categories, onChange }: Props) {
     return () => clearTimeout(timer)
   }, [draft.name, draft.minPrice, draft.maxPrice]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const options = [{ id: '', name: 'All' }, ...categories.map((category) => ({ id: String(category.id), name: category.name }))]
+
   return (
-    <Paper sx={{ p: 2, mb: 3 }}>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-        <TextField label="Search by name" value={draft.name ?? ''} fullWidth
+    <Box sx={{ mb: 3 }}>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+        <TextField label="Search by name" value={draft.name ?? ''} fullWidth size="small" sx={{ bgcolor: 'background.paper' }}
+          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> } }}
           onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-        <TextField select label="Category" value={draft.categoryId ?? ''} sx={{ minWidth: 180 }}
-          onChange={(event) => onChange({ ...draft, categoryId: event.target.value, page: 0 })}>
-          <MenuItem value="">All categories</MenuItem>
-          {categories.map((category) => (
-            <MenuItem key={category.id} value={String(category.id)}>{category.name}</MenuItem>
-          ))}
-        </TextField>
-        <TextField label="Min price" type="number" value={draft.minPrice ?? ''} sx={{ minWidth: 130 }}
-          slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
-          error={!!rangeError} onChange={(event) => setDraft({ ...draft, minPrice: event.target.value })} />
-        <TextField label="Max price" type="number" value={draft.maxPrice ?? ''} sx={{ minWidth: 130 }}
-          slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
-          error={!!rangeError} helperText={rangeError ?? undefined}
-          onChange={(event) => setDraft({ ...draft, maxPrice: event.target.value })} />
+        <Stack direction="row" spacing={1.5} sx={{ width: { xs: '100%', md: 'auto' } }}>
+          <TextField label="Min price" type="number" size="small" value={draft.minPrice ?? ''} sx={{ width: { xs: '50%', md: 130 } }}
+            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+            error={!!rangeError} onChange={(event) => setDraft({ ...draft, minPrice: event.target.value })} />
+          <TextField label="Max price" type="number" size="small" value={draft.maxPrice ?? ''} sx={{ width: { xs: '50%', md: 130 } }}
+            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+            error={!!rangeError} helperText={rangeError ?? undefined}
+            onChange={(event) => setDraft({ ...draft, maxPrice: event.target.value })} />
+        </Stack>
       </Stack>
-    </Paper>
+      <Stack direction="row" role="group" aria-label="Category" sx={{ mt: 2, flexWrap: 'wrap', gap: 1 }}>
+        {options.map((option) => {
+          const selected = (draft.categoryId ?? '') === option.id
+          return (
+            <Chip key={option.id} label={option.name} clickable aria-pressed={selected}
+              color={selected ? 'primary' : 'default'} variant={selected ? 'filled' : 'outlined'}
+              sx={{ height: 40, borderRadius: 999, px: 1, fontWeight: 600 }}
+              onClick={() => onChange({ ...draft, categoryId: option.id, page: 0 })} />
+          )
+        })}
+      </Stack>
+    </Box>
   )
 }

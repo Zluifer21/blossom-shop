@@ -7,6 +7,7 @@ import { useLocation } from 'react-router'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Loader } from '../../components/Loader'
+import { ProductArt } from '../../components/ProductArt'
 import { formatDate, formatPrice } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import { getMyOrders } from './api'
@@ -31,7 +32,7 @@ export function OrdersPage() {
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ width: '100%', alignItems: { sm: 'center' } }}>
               <Typography sx={{ fontWeight: 600 }}>Order #{order.id}</Typography>
               <Typography color="text.secondary">{formatDate(order.createdAt)}</Typography>
-              <Chip size="small" label={order.status} />
+              <Chip size="small" color="secondary" label={order.status} />
               <Typography sx={{ ml: { sm: 'auto' }, pr: 2 }}>{formatPrice(order.total)}</Typography>
             </Stack>
           </AccordionSummary>
@@ -48,7 +49,12 @@ export function OrdersPage() {
               <TableBody>
                 {order.items.map((item) => (
                   <TableRow key={item.productId}>
-                    <TableCell>{item.productName}</TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                        <ProductArt name={item.productName} sx={{ width: 48, flexShrink: 0, borderRadius: 0.5, display: { xs: 'none', sm: 'grid' } }} />
+                        <span>{item.productName}</span>
+                      </Stack>
+                    </TableCell>
                     <TableCell align="right">{item.quantity}</TableCell>
                     <TableCell align="right">{formatPrice(item.unitPrice)}</TableCell>
                     <TableCell align="right">{formatPrice(item.subtotal)}</TableCell>
