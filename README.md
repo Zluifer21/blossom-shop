@@ -1,28 +1,28 @@
 # Shop: full-stack e-commerce (Java + React)
 
+## Try it online
+
+### 👉 https://blossom-shop-phi.vercel.app
+
+| | |
+| --- | --- |
+| **User** | `user@shop.dev` |
+| **Password** | `User1234!` |
+| **API docs (Swagger)** | https://blossom-shop-api.onrender.com/swagger-ui.html |
+
+Press **Log in** with that account, or register your own. The first load can take a minute because the free server sleeps when idle; the web app shows a notice and waits.
+
+Administrators also get an **Admin** link to manage products. The admin password of the live demo is shared privately.
+
+*En español: abre el enlace, pulsa **Log in** y entra con esas credenciales, o crea tu cuenta. La primera carga puede tardar un minuto.*
+
+**More:** [deployment guide](docs/DEPLOYMENT.md) · [guía de despliegue](docs/DEPLOYMENT.es.md) · [screenshots](docs/screenshots/README.md)
+
 A small e-commerce app to manage products, users and orders. The API is Spring Boot with PostgreSQL and JWT security; the web app is React with TypeScript.
 
 Users can register, log in, search the catalog by name, category and price, look at a product, fill a cart and place an order, then see their order history. Admins can create, update and delete products, change stock and upload photos, from the web app or the API.
 
 > Answers to the theory questions are in [`docs/THEORY.md`](docs/THEORY.md).
-
-## Live demo
-
-| What | Link |
-| --- | --- |
-| Web app | https://blossom-shop-phi.vercel.app |
-| API docs (Swagger) | https://blossom-shop-api.onrender.com/swagger-ui.html |
-
-**To get in:** open the web app, press **Log in** and use `user@shop.dev` / `User1234!`, or register your own account. Administrators also get an **Admin** link to manage products; the admin password of the live demo is different from the local one and is shared privately.
-
-The API runs on a free plan that sleeps when idle, so the first request can take a minute or more. The web app says so, waits for the server and then repeats the request if that is safe (reads, login and checkout).
-
-**En español:** abre la web, pulsa **Log in** y entra con `user@shop.dev` / `User1234!`, o crea tu cuenta. La primera carga puede tardar un minuto porque el servidor gratuito se suspende. La contraseña de administrador se comparte en privado.
-
-## Deployment and screenshots
-
-- How it is deployed (Vercel, Render, Neon, Cloudinary): [English](docs/DEPLOYMENT.md) · [Español](docs/DEPLOYMENT.es.md)
-- [Screenshots of the complete flow](docs/screenshots/README.md)
 
 ## Stack
 
