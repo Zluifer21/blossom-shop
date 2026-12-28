@@ -88,7 +88,9 @@ describe('CartPage', () => {
     server.use(
       http.post(`${API}/orders`, ({ request }) => {
         keys.push(request.headers.get('Idempotency-Key'))
-        return keys.length === 1 ? HttpResponse.error() : HttpResponse.json(order, { status: 201 })
+        return keys.length === 1
+          ? HttpResponse.json({ status: 500, detail: 'Try again' }, { status: 500 })
+          : HttpResponse.json(order, { status: 201 })
       }),
       http.get(`${API}/orders/me`, () => HttpResponse.json([order])),
     )

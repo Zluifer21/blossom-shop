@@ -3,6 +3,7 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
 import { Link as RouterLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../providers/AuthProvider'
 import { useCart } from '../providers/CartProvider'
+import { ServerWakingNotice } from './ServerWakingNotice'
 
 export function AppLayout() {
   const { user, isAuthenticated, signOut } = useAuth()
@@ -35,6 +36,7 @@ export function AppLayout() {
         </Toolbar>
       </AppBar>
       <Container maxWidth="lg" sx={{ py: 4 }}>
+        <ServerWakingNotice />
         <Outlet />
       </Container>
     </Box>

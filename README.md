@@ -13,7 +13,7 @@ Users can register, log in, search the catalog by name, category and price, look
 
 Sign in with `user@shop.dev` / `User1234!`, or register your own account. The admin password of the live demo is different from the local one and is shared privately.
 
-The API runs on a free plan that sleeps when idle, so the first request can take a minute or more. If the catalog shows a connection error, wait a moment and press retry.
+The API runs on a free plan that sleeps when idle, so the first request can take a minute or more. The web app says so, waits for the server and then repeats the request if that is safe (reads, login and checkout).
 
 ## Stack
 
@@ -143,7 +143,7 @@ npm run lint
 npm test
 ```
 
-24 tests: the cart reducer, the data-loading hook, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, and the lazy-loaded routes. The API is faked with MSW.
+27 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, and the lazy-loaded routes. The API is faked with MSW.
 
 ## Design decisions
 

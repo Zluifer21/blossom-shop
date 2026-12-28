@@ -1,4 +1,5 @@
-import axios, { AxiosError } from 'axios'
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { waitForServer } from './serverWake'
 
 /** One error shape for the whole app, built from the API's RFC 9457 problem details. */
 export class ApiError extends Error {
@@ -23,11 +24,29 @@ interface ProblemDetail {
   errors?: Record<string, string>
 }
 
-export const api = axios.create({
+const settings = {
   baseURL: `${import.meta.env.VITE_API_URL ?? 'http://localhost:8080'}/api`,
   timeout: 10000,
   adapter: 'fetch',
-})
+} as const
+
+export const api = axios.create(settings)
+
+/** Without interceptors, so a failed probe doesn't start another wait. CORS only covers /api. */
+const probe = () => axios.get('/categories', settings)
+
+type RetriableConfig = InternalAxiosRequestConfig & { retried?: boolean }
+
+/** No answer, or a gateway error: what a sleeping or restarting server looks like. */
+function isUnavailable(error: AxiosError): boolean {
+  if (error.code === AxiosError.ERR_CANCELED) return false
+  return !error.response || [502, 503, 504].includes(error.response.status)
+}
+
+/** Only requests that can't duplicate anything when sent twice. */
+function isSafeToRepeat(config: RetriableConfig): boolean {
+  return config.method === 'get' || config.url === '/auth/login' || Boolean(config.headers['Idempotency-Key'])
+}
 
 let currentToken: string | null = null
 let onUnauthorized: (() => void) | null = null
@@ -50,7 +69,18 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<ProblemDetail>) => {
+  async (error: AxiosError<ProblemDetail>) => {
+    const config = error.config as RetriableConfig | undefined
+    if (config && !config.retried && isUnavailable(error)) {
+      const awake = await waitForServer(probe)
+      if (awake && isSafeToRepeat(config)) {
+        config.retried = true
+        return api(config)
+      }
+      if (awake) {
+        return Promise.reject(new ApiError('The server was asleep and is ready now. Please try again.', 0))
+      }
+    }
     const status = error.response?.status ?? 0
     // An expired or invalid token on a protected call logs the user out.
     if (status === 401 && currentToken && !error.config?.url?.startsWith('/auth/')) {
