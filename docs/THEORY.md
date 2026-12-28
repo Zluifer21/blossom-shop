@@ -56,4 +56,4 @@ The plan was to have a working, tested backend at the end of day 1, so day 2 cou
 4. Docker for the whole app (about 30 minutes).
 5. README, these answers, screenshots and the demo video (about 1 hour 30 minutes).
 
-Each step ended with a checkpoint (for example, "create an order in Swagger and see it in the history") and a commit, so there was always a working version. If time ran short, the order to cut was: frontend tests, the video (screenshots are allowed), Docker for the app, the category table, Flyway, stock locking and pagination. The required features, JWT, the 80% coverage and the documentation were never on that list, since they carry most of the grade.
+Each step should end with a checkpoint (for example, "create an order in Swagger and see it in the history") and a commit, so there is always a working version. If time runs short, the order to cut is: frontend tests, the video (screenshots are allowed), Docker for the app, the category table, Flyway, stock locking and pagination. The required features, JWT, the 80% coverage and the documentation were never on that list, since they carry most of the grade.
