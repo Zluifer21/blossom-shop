@@ -146,7 +146,7 @@ cd backend
 ./mvnw verify
 ```
 
-- 91 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
+- 93 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
 - Integration tests use Testcontainers when Docker is running. Without Docker, point them at an empty database with `TEST_DB_URL=jdbc:postgresql://localhost:5432/shop_test` (plus `TEST_DB_USERNAME` and `TEST_DB_PASSWORD`). With neither, they are skipped and the rest still runs.
 - Coverage report: `backend/target/site/jacoco/index.html`. Line coverage is about 94% with the integration tests. The build fails under 80%. Only the main class and the `config` package are excluded.
 

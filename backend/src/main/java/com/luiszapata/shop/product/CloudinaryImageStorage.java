@@ -33,7 +33,7 @@ public class CloudinaryImageStorage implements ImageStorage {
 
     /** @param url as Cloudinary gives it: cloudinary://api_key:api_secret@cloud_name */
     public CloudinaryImageStorage(RestClient.Builder builder, String url, String folder, Clock clock) {
-        URI uri = URI.create(url.trim());
+        URI uri = parse(url);
         String credentials = uri.getUserInfo();
         if (!"cloudinary".equals(uri.getScheme()) || uri.getHost() == null
                 || credentials == null || !credentials.contains(":")) {
@@ -46,6 +46,16 @@ public class CloudinaryImageStorage implements ImageStorage {
         this.folder = folder;
         this.clock = clock;
         this.http = builder.baseUrl("https://api.cloudinary.com/v1_1/" + uri.getHost() + "/image").build();
+    }
+
+    /** Accepts the line as Cloudinary's dashboard shows it, with or without the variable name. */
+    private static URI parse(String url) {
+        try {
+            return URI.create(url.trim().replaceFirst("^CLOUDINARY_URL=", ""));
+        } catch (IllegalArgumentException e) {
+            // Neither the message nor the cause is kept: both repeat the whole value, secret included.
+            return URI.create("invalid:address");
+        }
     }
 
     @Override

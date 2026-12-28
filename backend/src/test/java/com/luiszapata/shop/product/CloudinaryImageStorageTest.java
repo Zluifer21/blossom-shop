@@ -62,6 +62,19 @@ class CloudinaryImageStorageTest {
     }
 
     @Test
+    void anAddressPastedWithTheVariableNameIsAccepted() {
+        new CloudinaryImageStorage(builder, " CLOUDINARY_URL=cloudinary://key:abcd@demo ", "shop", CLOCK);
+    }
+
+    @Test
+    void anUnreadableAddressNeverShowsUpInTheError() {
+        assertThatThrownBy(() -> new CloudinaryImageStorage(builder, "cloudinary://key:top secret@demo", "shop", CLOCK))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageNotContaining("top secret")
+                .hasNoCause();
+    }
+
+    @Test
     void aMalformedAddressIsRejectedWithoutEchoingIt() {
         assertThatThrownBy(() -> new CloudinaryImageStorage(builder, "cloudinary://only-secret", "shop", CLOCK))
                 .isInstanceOf(IllegalStateException.class)
