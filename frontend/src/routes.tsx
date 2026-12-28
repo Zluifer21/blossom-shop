@@ -2,12 +2,14 @@ import { AppLayout } from './components/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { EmptyState } from './components/EmptyState'
 import { Loader } from './components/Loader'
+import { RouteError } from './components/RouteError'
 
 // Each page is its own chunk, downloaded the first time it's visited.
 export const routes = [
   {
     element: <AppLayout />,
     hydrateFallbackElement: <Loader />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', lazy: async () => ({ Component: (await import('./features/products/ProductsPage')).ProductsPage }) },
       { path: '/products/:id', lazy: async () => ({ Component: (await import('./features/products/ProductDetailPage')).ProductDetailPage }) },
