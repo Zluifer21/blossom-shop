@@ -47,6 +47,8 @@ app:
     cloudinary-url: ${CLOUDINARY_URL:}
     folder: ${IMAGES_FOLDER:blossom-shop}
     dir: ${IMAGES_DIR:uploads}
+    # Gives the sample products a photo on startup, copied to the storage above.
+    demo-photos: ${DEMO_PHOTOS:true}
   seed:
     # Demo accounts with well-known passwords. Off unless asked for; only for local demos.
     enabled: ${SEED_USERS:false}

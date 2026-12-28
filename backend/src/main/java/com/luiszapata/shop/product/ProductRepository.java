@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -24,6 +26,14 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     @EntityGraph(attributePaths = "category")
     Optional<Product> findWithCategoryById(Long id);
+
+    List<Product> findByImageUrlIsNullAndNameIn(Collection<String> names);
+
+    /** Leaves alone a product that got a photo in the meantime. */
+    @Transactional
+    @Modifying
+    @Query("update Product p set p.imageUrl = :url where p.id = :id and p.imageUrl is null")
+    int setImageUrlIfMissing(@Param("id") Long id, @Param("url") String url);
 
     /**
      * Locks the rows until the transaction ends, so concurrent orders for the same product wait their turn

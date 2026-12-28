@@ -25,7 +25,6 @@ flowchart LR
     R -->|JDBC sobre TLS| N[(Neon<br/>PostgreSQL)]
     R -->|subida firmada| C[Cloudinary<br/>fotos de productos]
     U -->|fotos| C
-    U -->|fotos del catálogo demo| S[CDN de Unsplash]
     G[GitHub] -->|push a main| V
     G -->|despliegue manual| R
     G -->|push| A[GitHub Actions<br/>pruebas]
@@ -60,7 +59,7 @@ Crea una cuenta y, en **Settings → API Keys**, toma el cloud name, la API key 
 
 `cloudinary://<api_key>:<api_secret>@<cloud_name>`
 
-Las fotos se guardan como `blossom-shop/products/<id>`, así que volver a subir reemplaza la anterior. En la base de datos solo queda la dirección.
+Las fotos se guardan como `blossom-shop/products/<id>`, así que volver a subir reemplaza la anterior. En la base de datos solo queda la dirección. Al arrancar, la API copia desde Unsplash una foto de ejemplo para cada producto de demostración que no tenga, así que una foto quitada vuelve tras un reinicio; `DEMO_PHOTOS=false` lo desactiva.
 
 ### 3. API: Render
 

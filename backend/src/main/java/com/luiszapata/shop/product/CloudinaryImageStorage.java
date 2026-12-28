@@ -68,6 +68,19 @@ public class CloudinaryImageStorage implements ImageStorage {
                 return "photo"; // without a file name the part isn't treated as a file
             }
         });
+        return upload(form);
+    }
+
+    /** Cloudinary downloads the file itself. */
+    @Override
+    public String copy(Long productId, String sourceUrl) {
+        MultiValueMap<String, Object> form = signed(new TreeMap<>(Map.of(
+                "public_id", publicId(productId), "overwrite", "false")));
+        form.add("file", sourceUrl);
+        return upload(form);
+    }
+
+    private String upload(MultiValueMap<String, Object> form) {
         Object url = call("/upload", form).get("secure_url");
         if (url == null) {
             throw new ImageStorageException("Cloudinary answered without an address", null);

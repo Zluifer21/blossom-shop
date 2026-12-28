@@ -14,6 +14,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -49,6 +51,18 @@ class CloudinaryImageStorageTest {
 
         assertThat(storage.store(7L, new byte[]{1}, "image/png"))
                 .isEqualTo("https://res.cloudinary.com/demo/v1/shop/products/7.png");
+        server.verify();
+    }
+
+    @Test
+    void copy_sendsTheAddressAndKeepsAnExistingPhoto() {
+        server.expect(requestTo("https://api.cloudinary.com/v1_1/demo/image/upload"))
+                .andExpect(content().string(allOf(containsString("https://example.com/a.jpg"),
+                        containsString("name=\"overwrite\""), containsString("false"))))
+                .andRespond(withSuccess("{\"secure_url\":\"https://res.cloudinary.com/demo/a.jpg\"}",
+                        MediaType.APPLICATION_JSON));
+
+        assertThat(storage.copy(7L, "https://example.com/a.jpg")).isEqualTo("https://res.cloudinary.com/demo/a.jpg");
         server.verify();
     }
 
