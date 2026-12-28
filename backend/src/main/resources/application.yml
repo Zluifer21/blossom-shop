@@ -17,6 +17,10 @@ spring:
   jackson:
     deserialization:
       accept-float-as-int: false # 1.9 units is an error, not 1
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   mvc:
     problemdetails:
       enabled: true
@@ -34,6 +38,11 @@ app:
     issuer: shop-api
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  images:
+    # cloudinary://api_key:api_secret@cloud_name. Without it, photos are kept in a local folder.
+    cloudinary-url: ${CLOUDINARY_URL:}
+    folder: ${IMAGES_FOLDER:blossom-shop}
+    dir: ${IMAGES_DIR:uploads}
   seed:
     # Demo accounts with well-known passwords. Off unless asked for; only for local demos.
     enabled: ${SEED_USERS:false}

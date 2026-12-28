@@ -17,11 +17,12 @@ public record ProductResponse(
         CategoryResponse category,
         BigDecimal weightKg,
         String licenseType,
-        long version) {
+        long version,
+        String imageUrl) {
 
     public ProductResponse(Long id, ProductType type, String name, String description, BigDecimal price,
                            int stock, CategoryResponse category, BigDecimal weightKg, String licenseType) {
-        this(id, type, name, description, price, stock, category, weightKg, licenseType, 0);
+        this(id, type, name, description, price, stock, category, weightKg, licenseType, 0, null);
     }
 
     public static ProductResponse from(Product product) {
@@ -37,6 +38,7 @@ public record ProductResponse(
                 CategoryResponse.from(product.getCategory()),
                 weight,
                 license,
-                product.getVersion());
+                product.getVersion(),
+                product.getImageUrl());
     }
 }

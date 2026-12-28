@@ -23,7 +23,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
         "app.seed.admin-email=admin@shop.dev",
         "app.seed.admin-password=Admin123!",
         "app.seed.user-email=user@shop.dev",
-        "app.seed.user-password=User1234!"
+        "app.seed.user-password=User1234!",
+        "app.images.cloudinary-url=",
+        "app.images.dir=target/test-uploads"
 })
 public abstract class AbstractIntegrationTest {
 

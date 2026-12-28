@@ -35,6 +35,8 @@ class ProductServiceTest {
     ProductRepository products;
     @Mock
     CategoryRepository categories;
+    @Mock
+    ImageStorage images;
     @InjectMocks
     ProductService productService;
 

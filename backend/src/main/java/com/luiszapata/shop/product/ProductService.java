@@ -7,6 +7,8 @@ import com.luiszapata.shop.product.dto.PageResponse;
 import com.luiszapata.shop.product.dto.ProductRequest;
 import com.luiszapata.shop.product.dto.ProductResponse;
 import com.luiszapata.shop.product.dto.ProductSearchCriteria;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -21,12 +23,17 @@ public class ProductService {
     static final int MAX_PAGE_SIZE = 50;
     static final int MAX_PAGE = 100_000;
 
+    private static final Logger log = LoggerFactory.getLogger(ProductService.class);
+
     private final ProductRepository products;
     private final CategoryRepository categories;
 
-    public ProductService(ProductRepository products, CategoryRepository categories) {
+    private final ImageStorage images;
+
+    public ProductService(ProductRepository products, CategoryRepository categories, ImageStorage images) {
         this.products = products;
         this.categories = categories;
+        this.images = images;
     }
 
     @Transactional(readOnly = true)
@@ -85,6 +92,13 @@ public class ProductService {
         Product product = findProduct(id);
         products.delete(product);
         products.flush(); // surfaces a foreign-key error here if the product is part of an order
+        if (product.getImageUrl() != null) {
+            try {
+                images.delete(id);
+            } catch (RuntimeException e) {
+                log.warn("The photo of deleted product {} was left in storage", id, e);
+            }
+        }
     }
 
     private Product findProduct(Long id) {

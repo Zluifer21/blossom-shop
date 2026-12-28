@@ -20,6 +20,9 @@ export function AppLayout() {
               sx={{ alignItems: 'center', color: 'inherit', textDecoration: 'none', mr: 'auto' }}>
               <Typography component="span" sx={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Shop</Typography>
             </Stack>
+            {user?.role === 'ADMIN' && (
+              <Button color="inherit" component={RouterLink} to="/admin/products">Admin</Button>
+            )}
             {isAuthenticated && (
               <>
                 <Button color="inherit" component={RouterLink} to="/orders" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>My orders</Button>

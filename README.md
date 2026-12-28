@@ -100,6 +100,8 @@ Full, interactive docs are in Swagger UI. Log in with `POST /api/auth/login`, pr
 | POST | `/api/products` | ADMIN | Create a product |
 | PUT | `/api/products/{id}` | ADMIN | Update a product. Send the `version` you read to get 409 instead of overwriting newer changes |
 | DELETE | `/api/products/{id}` | ADMIN | Delete a product (409 if it's in an order) |
+| PUT | `/api/products/{id}/image` | ADMIN | Upload or replace the photo (multipart `file`: JPEG, PNG or WebP, up to 2 MB) |
+| DELETE | `/api/products/{id}/image` | ADMIN | Remove the photo |
 | GET | `/api/categories` | Public | List categories |
 | POST | `/api/orders` | USER, ADMIN | Create an order with one or more products. With an `Idempotency-Key` header, a retry returns the same order |
 | GET | `/api/orders/me` | USER, ADMIN | Order history of the logged-in user, newest first |
@@ -122,6 +124,10 @@ Example product body (`type` is `PHYSICAL`, which needs `weightKg`, or `DIGITAL`
 { "type": "PHYSICAL", "name": "Desk Lamp", "price": 27.90, "stock": 35, "categoryId": 3, "weightKg": 1.1 }
 ```
 
+## Product photos
+
+Set `CLOUDINARY_URL` (`cloudinary://api_key:api_secret@cloud_name`, from the Cloudinary dashboard) and uploads go to Cloudinary; the database keeps only the address. Without it they are saved to a local folder (`IMAGES_DIR`, default `uploads`), which is only meant for development.
+
 ## Tests
 
 **Backend**
@@ -131,7 +137,7 @@ cd backend
 ./mvnw verify
 ```
 
-- 86 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
+- 91 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
 - Integration tests use Testcontainers when Docker is running. Without Docker, point them at an empty database with `TEST_DB_URL=jdbc:postgresql://localhost:5432/shop_test` (plus `TEST_DB_USERNAME` and `TEST_DB_PASSWORD`). With neither, they are skipped and the rest still runs.
 - Coverage report: `backend/target/site/jacoco/index.html`. Line coverage is about 97% with the integration tests. The build fails under 80%. Only the main class and the `config` package are excluded.
 
@@ -143,7 +149,7 @@ npm run lint
 npm test
 ```
 
-28 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, and the lazy-loaded routes. The API is faked with MSW.
+33 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, the admin product screen, and the lazy-loaded routes. The API is faked with MSW.
 
 ## Design decisions
 
@@ -184,7 +190,7 @@ npm test
 - **Spring Boot 4.** Boot 3.5 lost open-source support in June 2026, so the project uses Boot 4.2. Its modular starters (`spring-boot-starter-webmvc`, separate test starters) and Spring Security 7 changed a few things from the usual Boot 3 examples.
 - **Token storage.** The token lives in memory and in `sessionStorage`, so a refresh keeps you logged in and closing the tab logs you out. In production I'd use a short-lived access token plus a refresh token in an `HttpOnly`, `Secure`, `SameSite` cookie, which keeps it away from XSS. There's no refresh token here, so you log in again after 60 minutes.
 - **Deleting products.** A product that is part of an order can't be deleted (409), because order history must keep pointing at it. With more time I'd add an `active` flag and hide products instead.
-- **No admin screen.** The case asks for product CRUD on the API, which Swagger covers. A small admin page would be the next frontend step.
+- **Admin screen.** An ADMIN user gets an Admin link (`/admin/products`) to create, edit and delete products and change their stock. The role check in the web app only hides the screen; the API is what enforces it. Photos can be uploaded there; the seeded products show a stock photo matched by name until they get their own.
 - **With more time:** refresh tokens, order status changes (paid, cancelled) with stock returned on cancel, paginated order history, and end-to-end tests with Playwright.
 
 ## Project structure
@@ -202,7 +208,7 @@ backend/
   src/main/resources/db/migration/   Flyway schema and seed data
 frontend/
   src/
-    features/    auth, products, cart, orders
+    features/    auth, products, cart, orders, admin
     components/  layout, loader, error and empty states, protected route
     providers/   auth and cart contexts, cart reducer
     lib/         API client, types, formatting, useAsync

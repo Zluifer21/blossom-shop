@@ -6,6 +6,7 @@ export interface CartLine {
   price: number
   stock: number
   quantity: number
+  imageUrl?: string | null
 }
 
 export interface CartState {
@@ -13,9 +14,9 @@ export interface CartState {
 }
 
 export type CartAction =
-  | { type: 'add'; product: Pick<Product, 'id' | 'name' | 'price' | 'stock'>; quantity: number }
+  | { type: 'add'; product: Pick<Product, 'id' | 'name' | 'price' | 'stock' | 'imageUrl'>; quantity: number }
   | { type: 'setQuantity'; productId: number; quantity: number }
-  | { type: 'refresh'; product: Pick<Product, 'id' | 'name' | 'price' | 'stock'> }
+  | { type: 'refresh'; product: Pick<Product, 'id' | 'name' | 'price' | 'stock' | 'imageUrl'> }
   | { type: 'remove'; productId: number }
   | { type: 'clear' }
 
@@ -34,7 +35,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         return {
           lines: state.lines.map((line) =>
             line.productId === product.id
-              ? { ...line, price: product.price, stock: product.stock, quantity: clamp(line.quantity + quantity, product.stock) }
+              ? { ...line, price: product.price, stock: product.stock, imageUrl: product.imageUrl, quantity: clamp(line.quantity + quantity, product.stock) }
               : line,
           ),
         }
@@ -42,7 +43,8 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       return {
         lines: [
           ...state.lines,
-          { productId: product.id, name: product.name, price: product.price, stock: product.stock, quantity: clamp(quantity, product.stock) },
+          { productId: product.id, name: product.name, price: product.price, stock: product.stock, imageUrl: product.imageUrl,
+            quantity: clamp(quantity, product.stock) },
         ],
       }
     }
@@ -53,10 +55,10 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         ),
       }
     case 'refresh': {
-      const { id, name, price, stock } = action.product
+      const { id, name, price, stock, imageUrl } = action.product
       return {
         lines: state.lines.map((line) =>
-          line.productId === id ? { ...line, name, price, stock, quantity: clamp(line.quantity, stock) } : line,
+          line.productId === id ? { ...line, name, price, stock, imageUrl, quantity: clamp(line.quantity, stock) } : line,
         ),
       }
     }

@@ -38,7 +38,7 @@ export function OrdersPage() {
               </Box>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                 {order.items.slice(0, 4).map((item) => (
-                  <ProductImage key={item.productId} name={item.productName} width={120} sx={{ width: 48, aspectRatio: '1', borderRadius: 1 }} />
+                  <ProductImage key={item.productId} name={item.productName} src={item.imageUrl} width={120} sx={{ width: 48, aspectRatio: '1', borderRadius: 1 }} />
                 ))}
                 {order.items.length > 4 && <Typography variant="body2" color="text.secondary">+{order.items.length - 4}</Typography>}
               </Stack>

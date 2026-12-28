@@ -24,8 +24,13 @@ interface ProblemDetail {
   errors?: Record<string, string>
 }
 
+const API_ORIGIN = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+
+/** Addresses of files the API serves come relative to it; the ones from an image service are complete. */
+export const assetUrl = (url: string) => (url.startsWith('/') ? `${API_ORIGIN}${url}` : url)
+
 const settings = {
-  baseURL: `${import.meta.env.VITE_API_URL ?? 'http://localhost:8080'}/api`,
+  baseURL: `${API_ORIGIN}/api`,
   timeout: 10000,
   adapter: 'fetch',
 } as const

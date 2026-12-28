@@ -61,4 +61,22 @@ describe('ProductsPage', () => {
 
     await vi.waitFor(() => expect(seen).toContain('clean'))
   })
+
+  it('changes the cart with the same buttons once the product is in it', async () => {
+    server.use(categories, http.get(`${API}/products`, () => HttpResponse.json(page([book]))))
+    const user = userEvent.setup()
+    renderAt('/', routes)
+
+    await user.click(await screen.findByRole('button', { name: 'Add Clean Code to cart' }))
+    await user.click(screen.getByRole('button', { name: 'More Clean Code' }))
+    await user.click(screen.getByRole('button', { name: 'More Clean Code' }))
+
+    expect(screen.getByRole('spinbutton', { name: 'Quantity of Clean Code' })).toHaveValue(3)
+    expect(JSON.parse(localStorage.getItem('shop.cart')!).lines[0].quantity).toBe(3)
+
+    for (let i = 0; i < 3; i++) await user.click(screen.getByRole('button', { name: 'Less Clean Code' }))
+
+    expect(screen.getByRole('button', { name: 'Add Clean Code to cart' })).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('shop.cart')!).lines).toEqual([])
+  })
 })

@@ -43,7 +43,7 @@ export function OrderReceipt({ order }: { order: Order }) {
             <TableRow key={item.productId}>
               <TableCell>
                 <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                  <ProductImage name={item.productName} width={120} loading="eager"
+                  <ProductImage name={item.productName} src={item.imageUrl} width={120} loading="eager"
                     sx={{ width: 56, flexShrink: 0, borderRadius: 1 }} />
                   <Box>
                     <Typography sx={{ fontWeight: 600 }}>{item.productName}</Typography>

@@ -8,9 +8,9 @@ interface CartContextValue {
   lines: CartLine[]
   count: number
   total: number
-  add: (product: Pick<Product, 'id' | 'name' | 'price' | 'stock'>, quantity?: number) => void
+  add: (product: Pick<Product, 'id' | 'name' | 'price' | 'stock' | 'imageUrl'>, quantity?: number) => void
   setQuantity: (productId: number, quantity: number) => void
-  refresh: (product: Pick<Product, 'id' | 'name' | 'price' | 'stock'>) => void
+  refresh: (product: Pick<Product, 'id' | 'name' | 'price' | 'stock' | 'imageUrl'>) => void
   remove: (productId: number) => void
   clear: () => void
 }

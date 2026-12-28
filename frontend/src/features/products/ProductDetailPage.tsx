@@ -31,7 +31,7 @@ export function ProductDetailPage() {
     <Box>
       <Button component={RouterLink} to="/" startIcon={<ArrowBackIcon />} sx={{ mb: 2 }}>Back to products</Button>
       <Box sx={{ display: 'grid', gridTemplateColumns: { md: '1.1fr 1fr' }, gap: { xs: 3, md: 6 }, alignItems: 'start' }}>
-        <ProductImage name={item.name} width={1100} sx={{ borderRadius: 1, border: 1, borderColor: 'divider' }} />
+        <ProductImage name={item.name} src={item.imageUrl} width={1100} sx={{ borderRadius: 1, border: 1, borderColor: 'divider' }} />
         <Box>
           <Typography color="text.secondary">
             {item.category.name}{item.type === 'DIGITAL' && ', digital download'}

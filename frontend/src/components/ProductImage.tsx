@@ -1,8 +1,9 @@
 import ImageIcon from '@mui/icons-material/ImageOutlined'
 import { Box, type SxProps, type Theme } from '@mui/material'
 import { useState } from 'react'
+import { assetUrl } from '../lib/api'
 
-// The API has no image field, so the demo catalog is matched to photos by name.
+// Until a product has its own photo, the demo catalog is matched to one by name.
 // Photos from Unsplash (https://unsplash.com/license), loaded from their CDN.
 const PHOTOS: Record<string, string> = {
   'Wireless Headphones': 'photo-1505740420928-5e560c06d30e',
@@ -27,14 +28,16 @@ function photoUrl(name: string, width: number): string | null {
 /** Decorative: the product name is always written next to it. */
 interface Props {
   name: string
+  /** The uploaded photo, which wins over the demo one. */
+  src?: string | null
   width?: number
   sx?: SxProps<Theme>
   /** Use 'eager' when the image must be there right away, such as on something to be printed. */
   loading?: 'lazy' | 'eager'
 }
 
-export function ProductImage({ name, width = 600, sx, loading = 'lazy' }: Props) {
-  const url = photoUrl(name, width)
+export function ProductImage({ name, src, width = 600, sx, loading = 'lazy' }: Props) {
+  const url = src ? assetUrl(src) : photoUrl(name, width)
   const [failed, setFailed] = useState<string | null>(null)
 
   return (

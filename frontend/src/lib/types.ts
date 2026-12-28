@@ -31,6 +31,10 @@ export interface Product {
   category: Category
   weightKg: number | null
   licenseType: string | null
+  /** Sent back on update, so a save can't silently overwrite newer changes such as sales. */
+  version?: number
+  /** The uploaded photo, if there is one. */
+  imageUrl?: string | null
 }
 
 export interface Page<T> {
@@ -47,6 +51,7 @@ export interface OrderItem {
   quantity: number
   unitPrice: number
   subtotal: number
+  imageUrl?: string | null
 }
 
 export interface Order {

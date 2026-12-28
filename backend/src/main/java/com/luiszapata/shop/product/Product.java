@@ -42,6 +42,10 @@ public abstract class Product extends BaseEntity {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    /** Null until a photo is uploaded; the address changes with every upload. */
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     /** Optimistic locking, so two orders can't both take the last unit. */
     @Version
     private long version;
@@ -89,6 +93,14 @@ public abstract class Product extends BaseEntity {
 
     public Category getCategory() {
         return category;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public long getVersion() {

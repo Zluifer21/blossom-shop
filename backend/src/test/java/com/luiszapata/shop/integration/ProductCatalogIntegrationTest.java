@@ -3,20 +3,28 @@ package com.luiszapata.shop.integration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.startsWith;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -131,6 +139,44 @@ class ProductCatalogIntegrationTest extends AbstractIntegrationTest {
 
         mvc.perform(delete("/api/products/" + id).header("Authorization", adminToken))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void adminCanUploadReplaceAndRemoveAPhoto() throws Exception {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 1, 2, 3};
+        MvcResult created = mvc.perform(post("/api/products").header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"type":"PHYSICAL","name":"Vase","price":20,"stock":2,"categoryId":%d,"weightKg":1}
+                                """.formatted(categoryId("Home"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.imageUrl").doesNotExist())
+                .andReturn();
+        String image = "/api/products/" + JsonHelper.<Integer>read(created, "$.id") + "/image";
+
+        mvc.perform(upload(image, png).header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl", startsWith(image + "?v=")));
+        mvc.perform(get(image))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"))
+                .andExpect(content().bytes(png))
+                .andExpect(header().string("Cache-Control", containsString("max-age=31536000")));
+
+        mvc.perform(upload(image, "<svg/>".getBytes()).header("Authorization", adminToken))
+                .andExpect(status().isBadRequest());
+        mvc.perform(upload(image, png)).andExpect(status().isUnauthorized());
+
+        mvc.perform(delete(image).header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").doesNotExist());
+        mvc.perform(get(image)).andExpect(status().isNotFound());
+    }
+
+    private static MockMultipartHttpServletRequestBuilder upload(String url, byte[] content) {
+        MockMultipartHttpServletRequestBuilder request = multipart(HttpMethod.PUT, url);
+        request.file(new MockMultipartFile("file", "photo.png", "image/png", content));
+        return request;
     }
 
     @Test

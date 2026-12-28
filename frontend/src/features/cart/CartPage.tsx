@@ -105,7 +105,7 @@ export function CartPage() {
                 <TableRow key={line.productId} sx={rowLayout}>
                   <TableCell sx={{ gridArea: 'product' }}>
                     <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                      <ProductImage name={line.name} width={200} sx={{ width: { xs: 72, md: 88 }, aspectRatio: '1', flexShrink: 0, borderRadius: 1.5 }} />
+                      <ProductImage name={line.name} src={line.imageUrl} width={200} sx={{ width: { xs: 72, md: 88 }, aspectRatio: '1', flexShrink: 0, borderRadius: 1.5 }} />
                       <Box>
                         <Typography sx={{ fontWeight: 700 }}>{line.name}</Typography>
                         <Typography variant="body2" color="text.secondary" aria-hidden="true">{formatPrice(line.price)} each</Typography>

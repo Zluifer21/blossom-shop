@@ -23,6 +23,13 @@ export const routes = [
           return { element: <ProtectedRoute><OrdersPage /></ProtectedRoute> }
         },
       },
+      {
+        path: '/admin/products',
+        lazy: async () => {
+          const { AdminProductsPage } = await import('./features/admin/AdminProductsPage')
+          return { element: <ProtectedRoute role="ADMIN"><AdminProductsPage /></ProtectedRoute> }
+        },
+      },
       { path: '*', element: <EmptyState title="Page not found" /> },
     ],
   },
