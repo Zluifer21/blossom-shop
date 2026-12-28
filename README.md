@@ -4,7 +4,16 @@ A small e-commerce app to manage products, users and orders. The API is Spring B
 
 Users can register, log in, search the catalog by name, category and price, look at a product, fill a cart and place an order, then see their order history. Admins can create, update and delete products through the API.
 
-> Screenshots and the demo video are in [`docs/screenshots`](docs/screenshots). Answers to the theory questions are in [`docs/THEORY.md`](docs/THEORY.md).
+> Answers to the theory questions are in [`docs/THEORY.md`](docs/THEORY.md).
+
+## Live demo
+
+- Web app: https://blossom-shop-phi.vercel.app
+- API docs (Swagger): https://blossom-shop-api.onrender.com/swagger-ui.html
+
+Sign in with `user@shop.dev` / `User1234!`, or register your own account. The admin password of the live demo is different from the local one and is shared privately.
+
+The API runs on a free plan that sleeps when idle, so the first request can take a minute or more. If the catalog shows a connection error, wait a moment and press retry.
 
 ## Stack
 
