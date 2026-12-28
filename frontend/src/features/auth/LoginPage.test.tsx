@@ -34,6 +34,12 @@ describe('LoginPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
   })
 
+  it('shows the photo beside the form', () => {
+    const { container } = renderAt('/login', routes)
+
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('images.unsplash.com/photo-')
+  })
+
   it('logs in and goes to the home page', async () => {
     server.use(http.post(`${API}/auth/login`, () => HttpResponse.json({
       token: 'jwt', tokenType: 'Bearer', expiresAt: new Date(Date.now() + 3600_000).toISOString(),

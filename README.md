@@ -160,7 +160,7 @@ npm run lint
 npm test
 ```
 
-38 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, the admin product screen, and the lazy-loaded routes. The API is faked with MSW.
+39 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, the admin product screen, and the lazy-loaded routes. The API is faked with MSW.
 
 ## Design decisions
 
