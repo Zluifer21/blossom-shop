@@ -7,6 +7,7 @@ import com.luiszapata.shop.auth.dto.RegisterRequest;
 import com.luiszapata.shop.auth.dto.UserResponse;
 import com.luiszapata.shop.common.ConflictException;
 import com.luiszapata.shop.common.InvalidCredentialsException;
+import com.luiszapata.shop.common.SessionExpiredException;
 import com.luiszapata.shop.security.TokenService;
 import com.luiszapata.shop.user.Role;
 import com.luiszapata.shop.user.User;
@@ -69,6 +70,12 @@ public class AuthService {
         User user = found.filter(ignored -> matches).orElseThrow(InvalidCredentialsException::new);
         attempts.reset(key);
         return authResponse(user);
+    }
+
+    /** A new access token for someone whose refresh token was accepted, with their role as it is now. */
+    @Transactional(readOnly = true)
+    public AuthResponse renew(Long userId) {
+        return users.findById(userId).map(this::authResponse).orElseThrow(SessionExpiredException::new);
     }
 
     private String dummyHash() {

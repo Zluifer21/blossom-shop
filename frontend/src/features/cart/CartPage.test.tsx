@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { AppLayout } from '../../components/AppLayout'
 import { API, server } from '../../test/server'
 import { renderAt } from '../../test/render'
+import { logInAs } from '../../test/session'
 import { OrdersPage } from '../orders/OrdersPage'
 import { CartPage } from './CartPage'
 
@@ -21,13 +22,6 @@ const order = {
 
 function fillCart(price = mug.price) {
   localStorage.setItem('shop.cart', JSON.stringify({ lines: [{ productId: 1, name: 'Mug', price, stock: 3, quantity: 1 }] }))
-}
-
-function logIn() {
-  sessionStorage.setItem('shop.auth', JSON.stringify({
-    token: 'jwt', expiresAt: new Date(Date.now() + 3600_000).toISOString(),
-    user: { id: 1, email: 'ana@test.dev', fullName: 'Ana', role: 'USER' },
-  }))
 }
 
 describe('CartPage', () => {
@@ -52,7 +46,7 @@ describe('CartPage', () => {
 
   it('places the order, empties the cart and shows it in the history', async () => {
     fillCart()
-    logIn()
+    logInAs()
     server.use(
       http.post(`${API}/orders`, () => HttpResponse.json(order, { status: 201 })),
       http.get(`${API}/orders/me`, () => HttpResponse.json([order])),
@@ -60,7 +54,7 @@ describe('CartPage', () => {
     const user = userEvent.setup()
     renderAt('/cart', routes)
 
-    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByText('Order #42 was placed.')).toBeInTheDocument()
     expect(await screen.findByText('Order #42')).toBeInTheDocument()
@@ -69,13 +63,13 @@ describe('CartPage', () => {
 
   it('keeps the cart and shows why when the API rejects the order', async () => {
     fillCart()
-    logIn()
+    logInAs()
     server.use(http.post(`${API}/orders`, () =>
       HttpResponse.json({ status: 409, detail: "Not enough stock for 'Mug'" }, { status: 409 })))
     const user = userEvent.setup()
     renderAt('/cart', routes)
 
-    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Not enough stock for 'Mug'")
     expect(screen.getByRole('cell', { name: 'Mug' })).toBeInTheDocument()
@@ -83,7 +77,7 @@ describe('CartPage', () => {
 
   it('retries a failed checkout with the same idempotency key', async () => {
     fillCart()
-    logIn()
+    logInAs()
     const keys: (string | null)[] = []
     server.use(
       http.post(`${API}/orders`, ({ request }) => {
@@ -97,9 +91,9 @@ describe('CartPage', () => {
     const user = userEvent.setup()
     renderAt('/cart', routes)
 
-    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
     await screen.findByRole('alert')
-    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    await user.click(await screen.findByRole('button', { name: 'Place order' }))
 
     expect(await screen.findByText('Order #42 was placed.')).toBeInTheDocument()
     expect(keys[0]).toBeTruthy()
@@ -108,11 +102,12 @@ describe('CartPage', () => {
 
   it('empties the cart on logout', async () => {
     fillCart()
-    logIn()
+    logInAs()
     const user = userEvent.setup()
     renderAt('/', [{ path: '/', element: <AppLayout /> }])
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    server.use(http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })))
+    await user.click(await screen.findByRole('button', { name: 'Log out' }))
 
     expect(screen.getByRole('link', { name: 'Cart, 0 items' })).toBeInTheDocument()
   })

@@ -20,7 +20,8 @@ Usuario de demostración: `user@shop.dev` / `User1234!`. También puedes registr
 ```mermaid
 flowchart LR
     U[Navegador] -->|archivos estáticos| V[Vercel<br/>aplicación React]
-    U -->|HTTPS, JSON + JWT| R[Render<br/>Spring Boot en Docker]
+    U -->|/api: JSON + JWT + cookie| V
+    V -->|reenvía /api| R[Render<br/>Spring Boot en Docker]
     R -->|JDBC sobre TLS| N[(Neon<br/>PostgreSQL)]
     R -->|subida firmada| C[Cloudinary<br/>fotos de productos]
     U -->|fotos| C
@@ -74,6 +75,7 @@ Las fotos se guardan como `blossom-shop/products/<id>`, así que volver a subir 
 | `JWT_SECRET` | `openssl rand -base64 32` (secreto). Debe ser Base64 de al menos 32 bytes |
 | `CLOUDINARY_URL` | Del paso 2 (secreto). El valor empieza por `cloudinary://` |
 | `CORS_ALLOWED_ORIGINS` | La dirección de la web del paso 4, sin barra final |
+| `JWT_EXPIRATION`, `REFRESH_EXPIRATION` | Opcionales. Por defecto, token de acceso `PT15M` y sesión `P7D` |
 | `SEED_USERS` | `true` crea las cuentas de demostración |
 | `SEED_ADMIN_PASSWORD` | Una contraseña generada (secreto) |
 | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75`, para aprovechar la memoria de la instancia pequeña |
@@ -85,10 +87,10 @@ El servicio se conectó como repositorio Git público, por lo que **no** se rede
 ### 4. Aplicación web: Vercel
 
 1. Importa el repositorio y define `frontend` como directorio raíz (detecta Vite).
-2. Define `VITE_API_URL` con la dirección de la API, sin `/api`. Queda compilada en la aplicación, así que cambiarla requiere un nuevo despliegue.
+2. Pon la dirección de la API en la regla `/api` de `frontend/vercel.json`. El navegador solo habla con el dominio de la web, así que la cookie de sesión es propia. `vercel.json` además compila con `VITE_API_URL` vacía, así que en Vercel no hace falta ninguna variable.
 3. Despliega, pon la dirección resultante en `CORS_ALLOWED_ORIGINS` en Render y vuelve a desplegar la API.
 
-`frontend/vercel.json` envía todas las rutas, salvo `/assets/`, a `index.html`: así recargar `/cart` funciona y un archivo antiguo que ya no existe devuelve 404.
+Además de `/api`, `frontend/vercel.json` envía todas las rutas, salvo `/assets/`, a `index.html`: así recargar `/cart` funciona y un archivo antiguo que ya no existe devuelve 404.
 
 ## Publicar un cambio
 

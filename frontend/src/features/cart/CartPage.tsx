@@ -21,7 +21,7 @@ import { getProduct } from '../products/api'
 
 export function CartPage() {
   const { lines, total, count, setQuantity, refresh, remove, clear } = useCart()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, restoring } = useAuth()
   const navigate = useNavigate()
   const [placing, setPlacing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -140,7 +140,7 @@ export function CartPage() {
             <Typography variant="h6" component="p">Total</Typography>
             <Typography variant="h6" component="p">{formatPrice(total)}</Typography>
           </Stack>
-          <Button fullWidth variant="contained" size="large" sx={{ borderRadius: 999 }} onClick={checkout} disabled={placing}
+          <Button fullWidth variant="contained" size="large" sx={{ borderRadius: 999 }} onClick={checkout} disabled={placing || restoring}
             endIcon={<ArrowForwardIcon />}>
             {placing ? 'Placing order…' : isAuthenticated ? 'Place order' : 'Log in to place order'}
           </Button>

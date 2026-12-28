@@ -20,7 +20,8 @@ Demo user: `user@shop.dev` / `User1234!`. You can also register your own account
 ```mermaid
 flowchart LR
     U[Browser] -->|static files| V[Vercel<br/>React app]
-    U -->|HTTPS, JSON + JWT| R[Render<br/>Spring Boot in Docker]
+    U -->|/api: JSON + JWT + cookie| V
+    V -->|forwards /api| R[Render<br/>Spring Boot in Docker]
     R -->|JDBC over TLS| N[(Neon<br/>PostgreSQL)]
     R -->|signed upload| C[Cloudinary<br/>product photos]
     U -->|photos| C
@@ -74,6 +75,7 @@ Photos are saved as `blossom-shop/products/<id>`, so uploading again replaces th
 | `JWT_SECRET` | `openssl rand -base64 32` (secret). Must be Base64 of at least 32 bytes |
 | `CLOUDINARY_URL` | From step 2 (secret). The value starts with `cloudinary://` |
 | `CORS_ALLOWED_ORIGINS` | The web app address from step 4, without a trailing slash |
+| `JWT_EXPIRATION`, `REFRESH_EXPIRATION` | Optional. Access token `PT15M`, session `P7D` by default |
 | `SEED_USERS` | `true` creates the demo accounts |
 | `SEED_ADMIN_PASSWORD` | A generated password (secret) |
 | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75`, so the JVM uses the small instance well |
@@ -85,10 +87,10 @@ The service was connected as a public Git repository, so it does **not** redeplo
 ### 4. Web app: Vercel
 
 1. Import the repository and set the root directory to `frontend` (Vite is detected).
-2. Set `VITE_API_URL` to the API address, without `/api`. It is compiled into the app, so changing it needs a new deployment.
+2. Put the API address in the `/api` rewrite of `frontend/vercel.json`. The browser only talks to the web app's domain, so the session cookie is first-party. `vercel.json` also builds with `VITE_API_URL` empty, so no variable is needed in Vercel.
 3. Deploy, then put the resulting address in `CORS_ALLOWED_ORIGINS` on Render and redeploy the API.
 
-`frontend/vercel.json` sends every route except `/assets/` to `index.html`, so reloading `/cart` works and a missing old file returns 404.
+Besides `/api`, `frontend/vercel.json` sends every route except `/assets/` to `index.html`, so reloading `/cart` works and a missing old file returns 404.
 
 ## Releasing a change
 

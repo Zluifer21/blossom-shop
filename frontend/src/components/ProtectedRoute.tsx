@@ -3,10 +3,12 @@ import { Navigate, useLocation } from 'react-router'
 import type { Role } from '../lib/types'
 import { useAuth } from '../providers/AuthProvider'
 import { EmptyState } from './EmptyState'
+import { Loader } from './Loader'
 
 export function ProtectedRoute({ children, role }: { children: ReactNode; role?: Role }) {
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated, restoring, user } = useAuth()
   const location = useLocation()
+  if (restoring) return <Loader />
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }

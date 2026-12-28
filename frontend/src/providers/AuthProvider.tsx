@@ -1,18 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { setAuthToken, setUnauthorizedHandler } from '../lib/api'
+import { api, refreshSession, setAuthToken, setRenewedHandler, setUnauthorizedHandler } from '../lib/api'
 import type { AuthResponse, User } from '../lib/types'
 
-const STORAGE_KEY = 'shop.auth'
-
-interface AuthState {
-  token: string
-  expiresAt: string
-  user: User
-}
+/** Says only that somebody logged in here, so visitors without a session don't ask the API for one. */
+export const SESSION_HINT = 'shop.session'
 
 interface AuthContextValue {
   user: User | null
   isAuthenticated: boolean
+  /** True while a session from an earlier visit is being recovered. */
+  restoring: boolean
   signIn: (response: AuthResponse) => void
   signOut: () => void
 }
@@ -20,52 +17,58 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 /**
- * Keeps the token in memory and in sessionStorage, so a page refresh keeps you logged in
- * but closing the tab logs you out. Production would use an HttpOnly cookie instead.
+ * The access token is kept in memory only. What survives a reload is the refresh token, in an
+ * HttpOnly cookie that scripts, including injected ones, can't read.
  */
-function readStoredAuth(): AuthState | null {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const stored = JSON.parse(raw) as AuthState
-    if (new Date(stored.expiresAt).getTime() <= Date.now()) {
-      sessionStorage.removeItem(STORAGE_KEY)
-      return null
-    }
-    return stored
-  } catch {
-    return null
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<AuthState | null>(() => {
-    const stored = readStoredAuth()
-    setAuthToken(stored?.token ?? null)
-    return stored
-  })
+  const [user, setUser] = useState<User | null>(null)
+  const [restoring, setRestoring] = useState(() => localStorage.getItem(SESSION_HINT) !== null)
 
   const signIn = useCallback((response: AuthResponse) => {
-    const next = { token: response.token, expiresAt: response.expiresAt, user: response.user }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    setAuthToken(next.token)
-    setAuth(next)
+    localStorage.setItem(SESSION_HINT, '1')
+    setAuthToken(response.token)
+    setUser(response.user)
+  }, [])
+
+  const forget = useCallback(() => {
+    localStorage.removeItem(SESSION_HINT)
+    setAuthToken(null)
+    setUser(null)
   }, [])
 
   const signOut = useCallback(() => {
-    sessionStorage.removeItem(STORAGE_KEY)
-    setAuthToken(null)
-    setAuth(null)
-  }, [])
+    // If this fails the cookie stays until it expires, but this browser no longer asks to use it.
+    api.post('/auth/logout').catch(() => {})
+    forget()
+  }, [forget])
 
   useEffect(() => {
-    setUnauthorizedHandler(signOut)
-    return () => setUnauthorizedHandler(null)
-  }, [signOut])
+    setUnauthorizedHandler(forget)
+    // Also covers another tab having logged in as someone else.
+    setRenewedHandler((session) => setUser(session.user))
+    return () => {
+      setUnauthorizedHandler(null)
+      setRenewedHandler(null)
+    }
+  }, [forget])
+
+  useEffect(() => {
+    if (localStorage.getItem(SESSION_HINT) === null) return
+    let active = true
+    refreshSession()
+      .then((session) => {
+        if (!active) return
+        if (session) signIn(session)
+        else forget()
+      })
+      .catch(() => {}) // server unreachable: the next visit tries again
+      .finally(() => { if (active) setRestoring(false) })
+    return () => { active = false }
+  }, [signIn, forget])
 
   const value = useMemo(
-    () => ({ user: auth?.user ?? null, isAuthenticated: auth !== null, signIn, signOut }),
-    [auth, signIn, signOut],
+    () => ({ user, isAuthenticated: user !== null, restoring, signIn, signOut }),
+    [user, restoring, signIn, signOut],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

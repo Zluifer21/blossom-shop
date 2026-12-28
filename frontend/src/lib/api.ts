@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { waitForServer } from './serverWake'
+import type { AuthResponse } from './types'
 
 /** One error shape for the whole app, built from the API's RFC 9457 problem details. */
 export class ApiError extends Error {
@@ -33,6 +34,7 @@ const settings = {
   baseURL: `${API_ORIGIN}/api`,
   timeout: 10000,
   adapter: 'fetch',
+  withCredentials: true, // lets the refresh cookie travel; scripts can't read it
 } as const
 
 export const api = axios.create(settings)
@@ -40,7 +42,7 @@ export const api = axios.create(settings)
 /** Without interceptors, so a failed probe doesn't start another wait. CORS only covers /api. */
 const probe = () => axios.get('/categories', settings)
 
-type RetriableConfig = InternalAxiosRequestConfig & { retried?: boolean }
+type RetriableConfig = InternalAxiosRequestConfig & { retried?: boolean; renewed?: boolean }
 
 /** No answer, or a gateway error: what a sleeping or restarting server looks like. */
 function isUnavailable(error: AxiosError): boolean {
@@ -50,11 +52,13 @@ function isUnavailable(error: AxiosError): boolean {
 
 /** Only requests that can't duplicate anything when sent twice. */
 function isSafeToRepeat(config: RetriableConfig): boolean {
-  return config.method === 'get' || config.url === '/auth/login' || Boolean(config.headers['Idempotency-Key'])
+  return config.method === 'get' || config.url === '/auth/login' || config.url === '/auth/refresh' || Boolean(config.headers['Idempotency-Key'])
 }
 
 let currentToken: string | null = null
 let onUnauthorized: (() => void) | null = null
+let onRenewed: ((session: AuthResponse) => void) | null = null
+let refreshing: Promise<AuthResponse | null> | null = null
 
 /** Called by AuthProvider, so the client always sends the latest token. */
 export function setAuthToken(token: string | null) {
@@ -63,6 +67,35 @@ export function setAuthToken(token: string | null) {
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler
+}
+
+export function setRenewedHandler(handler: ((session: AuthResponse) => void) | null) {
+  onRenewed = handler
+}
+
+/** One tab at a time: a refresh token works once, so two tabs must not send the same one. */
+function oneTabAtATime<T>(task: () => Promise<T>): Promise<T> {
+  return navigator.locks ? navigator.locks.request('shop.refresh', task) as Promise<T> : task()
+}
+
+/**
+ * Trades the refresh cookie for a new access token. Resolves to null when there is no valid session,
+ * and rejects when that couldn't be found out. Requests that ask at the same time share one call.
+ */
+export function refreshSession(): Promise<AuthResponse | null> {
+  refreshing ??= oneTabAtATime(async () => {
+    try {
+      // A long wait is better than giving up: the server may already have used the token.
+      const { data } = await api.post<AuthResponse>('/auth/refresh', null, { timeout: 90000 })
+      currentToken = data.token
+      onRenewed?.(data)
+      return data
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return null
+      throw error
+    }
+  }).finally(() => { refreshing = null })
+  return refreshing
 }
 
 api.interceptors.request.use((config) => {
@@ -87,9 +120,16 @@ api.interceptors.response.use(
       }
     }
     const status = error.response?.status ?? 0
-    // An expired or invalid token on a protected call logs the user out.
-    if (status === 401 && currentToken && !error.config?.url?.startsWith('/auth/')) {
-      onUnauthorized?.()
+    // The access token is short-lived: get another one and repeat the request, which was never carried out.
+    if (status === 401 && currentToken && config && !config.url?.startsWith('/auth/')) {
+      if (!config.renewed) {
+        config.renewed = true
+        const session = await refreshSession().catch(() => undefined)
+        if (session) return api(config)
+        if (session === null) onUnauthorized?.()
+      } else {
+        onUnauthorized?.()
+      }
     }
     return Promise.reject(toApiError(error))
   },

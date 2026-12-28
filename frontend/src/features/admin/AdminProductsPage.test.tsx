@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { ProtectedRoute } from '../../components/ProtectedRoute'
 import { API, server } from '../../test/server'
 import { renderAt } from '../../test/render'
+import { logInAs } from '../../test/session'
 import { AdminProductsPage } from './AdminProductsPage'
 import { uploadProductImage } from './api'
 import { ApiError } from '../../lib/api'
@@ -15,13 +16,6 @@ const routes = [{ path: '/admin/products', element: <ProtectedRoute role="ADMIN"
 const book = {
   id: 7, type: 'PHYSICAL', name: 'Clean Code', description: 'A handbook', price: 34, stock: 30,
   category: { id: 1, name: 'Books' }, weightKg: 0.65, licenseType: null, version: 4,
-}
-
-function logInAs(role: 'USER' | 'ADMIN') {
-  sessionStorage.setItem('shop.auth', JSON.stringify({
-    token: 'jwt', expiresAt: new Date(Date.now() + 3600_000).toISOString(),
-    user: { id: 1, email: 'ana@test.dev', fullName: 'Ana', role },
-  }))
 }
 
 describe('AdminProductsPage', () => {

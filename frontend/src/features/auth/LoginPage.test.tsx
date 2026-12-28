@@ -47,6 +47,8 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
     expect(await screen.findByText('Home page')).toBeInTheDocument()
-    expect(sessionStorage.getItem('shop.auth')).toContain('"token":"jwt"')
+    // The token stays in memory; storage only remembers that there is a session.
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('jwt')
+    expect(localStorage.getItem('shop.session')).toBe('1')
   })
 })

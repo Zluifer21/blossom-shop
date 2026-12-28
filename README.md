@@ -102,8 +102,10 @@ Full, interactive docs are in Swagger UI. Log in with `POST /api/auth/login`, pr
 
 | Method | Path | Access | What it does |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | Public | Create an account, returns a token |
-| POST | `/api/auth/login` | Public | Log in, returns a token |
+| POST | `/api/auth/register` | Public | Create an account, returns an access token and sets the refresh cookie |
+| POST | `/api/auth/login` | Public | Log in, returns an access token and sets the refresh cookie |
+| POST | `/api/auth/refresh` | Refresh cookie | New access token, and a new cookie |
+| POST | `/api/auth/logout` | Refresh cookie | Revoke the refresh token and clear the cookie |
 | GET | `/api/products` | Public | Search: `name`, `categoryId`, `minPrice`, `maxPrice`, `page`, `size` (max 50) |
 | GET | `/api/products/{id}` | Public | One product |
 | POST | `/api/products` | ADMIN | Create a product |
@@ -146,7 +148,7 @@ cd backend
 ./mvnw verify
 ```
 
-- 93 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
+- 103 tests: service unit tests (Mockito), controller tests with MockMvc (including 401 and 403 cases), a real JWT round trip, and integration tests against PostgreSQL.
 - Integration tests use Testcontainers when Docker is running. Without Docker, point them at an empty database with `TEST_DB_URL=jdbc:postgresql://localhost:5432/shop_test` (plus `TEST_DB_USERNAME` and `TEST_DB_PASSWORD`). With neither, they are skipped and the rest still runs.
 - Coverage report: `backend/target/site/jacoco/index.html`. Line coverage is about 94% with the integration tests. The build fails under 80%. Only the main class and the `config` package are excluded.
 
@@ -158,7 +160,7 @@ npm run lint
 npm test
 ```
 
-33 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, the admin product screen, and the lazy-loaded routes. The API is faked with MSW.
+35 tests: the cart reducer, the data-loading hook, the wait for a sleeping server, the login form, the product list, the cart and checkout (success, rejection, logout) with the order history, the admin product screen, and the lazy-loaded routes. The API is faked with MSW.
 
 ## Design decisions
 
@@ -197,10 +199,10 @@ npm test
 ## Challenges and trade-offs
 
 - **Spring Boot 4.** Boot 3.5 lost open-source support in June 2026, so the project uses Boot 4.2. Its modular starters (`spring-boot-starter-webmvc`, separate test starters) and Spring Security 7 changed a few things from the usual Boot 3 examples.
-- **Token storage.** The token lives in memory and in `sessionStorage`, so a refresh keeps you logged in and closing the tab logs you out. In production I'd use a short-lived access token plus a refresh token in an `HttpOnly`, `Secure`, `SameSite` cookie, which keeps it away from XSS. There's no refresh token here, so you log in again after 60 minutes.
+- **Session.** A 15-minute access token (JWT) kept in memory only, plus a refresh token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie limited to `/api/auth`, so injected scripts can't read it. Refresh tokens are single use and rotated; only their hash is stored, seeing a used one again revokes that whole login, and logout revokes it too. Because the web app and the API are on different domains, Vercel forwards `/api` to the API, which makes the cookie first-party.
 - **Deleting products.** A product that is part of an order can't be deleted (409), because order history must keep pointing at it. With more time I'd add an `active` flag and hide products instead.
 - **Admin screen.** An ADMIN user gets an Admin link (`/admin/products`) to create, edit and delete products and change their stock. The role check in the web app only hides the screen; the API is what enforces it. Photos can be uploaded there; the seeded products show a stock photo matched by name until they get their own.
-- **With more time:** refresh tokens, order status changes (paid, cancelled) with stock returned on cancel, paginated order history, and end-to-end tests with Playwright.
+- **With more time:** order status changes (paid, cancelled) with stock returned on cancel, paginated order history, and end-to-end tests with Playwright.
 
 ## Project structure
 
