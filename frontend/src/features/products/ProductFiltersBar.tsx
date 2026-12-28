@@ -1,5 +1,5 @@
 import SearchIcon from '@mui/icons-material/Search'
-import { Box, Chip, InputAdornment, Stack, TextField } from '@mui/material'
+import { Box, Button, FormHelperText, InputAdornment, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import type { Category } from '../../lib/types'
 import type { ProductFilters } from './api'
@@ -40,35 +40,42 @@ export function ProductFiltersBar({ value, categories, onChange }: Props) {
     return () => clearTimeout(timer)
   }, [draft.name, draft.minPrice, draft.maxPrice]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const options = [{ id: '', name: 'All' }, ...categories.map((category) => ({ id: String(category.id), name: category.name }))]
+  const options = [{ id: '', name: 'All products' }, ...categories.map((category) => ({ id: String(category.id), name: category.name }))]
 
   return (
-    <Box sx={{ mb: 3 }}>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ alignItems: 'flex-start' }}>
-        <TextField label="Search by name" value={draft.name ?? ''} fullWidth size="small" sx={{ bgcolor: 'background.paper' }}
-          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> } }}
+    <Paper component="aside" sx={{ p: 2, position: { md: 'sticky' }, top: { md: 88 } }}>
+      <Stack spacing={2}>
+        <TextField label="Search by name" value={draft.name ?? ''} fullWidth size="small"
+          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
           onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-        <Stack direction="row" spacing={1.5} sx={{ width: { xs: '100%', md: 'auto' } }}>
-          <TextField label="Min price" type="number" size="small" value={draft.minPrice ?? ''} sx={{ width: { xs: '50%', md: 130 } }}
-            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
-            error={!!rangeError} onChange={(event) => setDraft({ ...draft, minPrice: event.target.value })} />
-          <TextField label="Max price" type="number" size="small" value={draft.maxPrice ?? ''} sx={{ width: { xs: '50%', md: 130 } }}
-            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
-            error={!!rangeError} helperText={rangeError ?? undefined}
-            onChange={(event) => setDraft({ ...draft, maxPrice: event.target.value })} />
-        </Stack>
+        <Box>
+          <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>Category</Typography>
+          <Stack role="group" aria-label="Category" direction={{ xs: 'row', md: 'column' }} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+            {options.map((option) => {
+              const selected = (draft.categoryId ?? '') === option.id
+              return (
+                <Button key={option.id} aria-pressed={selected} variant={selected ? 'contained' : 'text'}
+                  sx={{ justifyContent: 'flex-start', fontWeight: selected ? 700 : 500 }}
+                  onClick={() => onChange({ ...draft, categoryId: option.id, page: 0 })}>
+                  {option.name}
+                </Button>
+              )
+            })}
+          </Stack>
+        </Box>
+        <Box>
+          <Typography component="h2" sx={{ fontWeight: 700, mb: 1.5 }}>Price</Typography>
+          <Stack direction="row" spacing={1}>
+            <TextField label="Min price" type="number" size="small" value={draft.minPrice ?? ''}
+              slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+              error={!!rangeError} onChange={(event) => setDraft({ ...draft, minPrice: event.target.value })} />
+            <TextField label="Max price" type="number" size="small" value={draft.maxPrice ?? ''}
+              slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+              error={!!rangeError} onChange={(event) => setDraft({ ...draft, maxPrice: event.target.value })} />
+          </Stack>
+          {rangeError && <FormHelperText error>{rangeError}</FormHelperText>}
+        </Box>
       </Stack>
-      <Stack direction="row" role="group" aria-label="Category" sx={{ mt: 2, flexWrap: 'wrap', gap: 1 }}>
-        {options.map((option) => {
-          const selected = (draft.categoryId ?? '') === option.id
-          return (
-            <Chip key={option.id} label={option.name} clickable aria-pressed={selected}
-              color={selected ? 'primary' : 'default'} variant={selected ? 'filled' : 'outlined'}
-              sx={{ height: 40, borderRadius: 999, px: 1, fontWeight: 600 }}
-              onClick={() => onChange({ ...draft, categoryId: option.id, page: 0 })} />
-          )
-        })}
-      </Stack>
-    </Box>
+    </Paper>
   )
 }

@@ -37,7 +37,7 @@ describe('CartPage', () => {
     fillCart(9)
     renderAt('/cart', routes)
 
-    expect(await screen.findByText('Total: $12.50')).toBeInTheDocument()
+    await vi.waitFor(() => expect(screen.getByRole('group', { name: 'Order total' })).toHaveTextContent('$12.50'))
   })
 
   it('sends a visitor to log in instead of ordering', async () => {

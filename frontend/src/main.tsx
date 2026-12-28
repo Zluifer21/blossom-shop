@@ -1,4 +1,3 @@
-import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/figtree'
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import { StrictMode } from 'react'

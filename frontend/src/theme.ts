@@ -1,47 +1,47 @@
 import { createTheme } from '@mui/material'
 
-export const INK = '#1b1f3b'
-export const COBALT = '#2f45c5'
-export const MARIGOLD = '#ffb627'
-export const LINE = '#e6e7f0'
-
-const display = "'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif"
-const body = "'Figtree Variable', system-ui, sans-serif"
+const INK = '#16181d'
+const GREEN = '#1c6b45'
+const LINE = '#dfe1e6'
+const font = "'Figtree Variable', system-ui, sans-serif"
 
 export const theme = createTheme({
   palette: {
-    primary: { main: COBALT, dark: '#22339a' },
-    secondary: { main: MARIGOLD, contrastText: INK },
-    text: { primary: INK, secondary: '#585d7a' },
-    background: { default: '#fafafc', paper: '#ffffff' },
+    primary: { main: GREEN, dark: '#134d31' },
+    secondary: { main: '#c8102e', contrastText: '#ffffff' },
+    text: { primary: INK, secondary: '#5a5f6b' },
+    background: { default: '#f3f4f6', paper: '#ffffff' },
     divider: LINE,
   },
-  shape: { borderRadius: 12 },
+  shape: { borderRadius: 6 },
   typography: {
-    fontFamily: body,
-    h2: { fontFamily: display, fontWeight: 750, letterSpacing: '-0.02em', lineHeight: 1.05 },
-    h4: { fontFamily: display, fontWeight: 700, letterSpacing: '-0.015em' },
-    h5: { fontFamily: display, fontWeight: 700 },
-    h6: { fontFamily: display, fontWeight: 650 },
-    button: { textTransform: 'none', fontWeight: 650 },
+    fontFamily: font,
+    h4: { fontWeight: 700 },
+    h5: { fontWeight: 700 },
+    h6: { fontWeight: 700 },
+    button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        // Printing a receipt leaves only that block on the page.
+        '@media print': {
+          'body:has(.printing) *': { visibility: 'hidden' },
+          '.printing, .printing *': { visibility: 'visible !important' },
+          '.printing': { position: 'absolute', inset: 0, height: 'max-content' },
+          '.printing .no-print': { display: 'none' },
+        },
         '@media (prefers-reduced-motion: reduce)': {
           '*, *::before, *::after': { transition: 'none !important', animationDuration: '0.01ms !important' },
         },
       },
     },
-    MuiButton: {
-      defaultProps: { disableElevation: true },
-      styleOverrides: { root: { borderRadius: 999, minHeight: 40, paddingInline: 20 }, sizeLarge: { minHeight: 48 } },
-    },
-    MuiPaper: {
-      defaultProps: { elevation: 0 },
-      styleOverrides: { root: { border: `1px solid ${LINE}` } },
-    },
+    MuiButton: { defaultProps: { disableElevation: true }, styleOverrides: { root: { minHeight: 40 }, sizeLarge: { minHeight: 48 } } },
+    MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { border: `1px solid ${LINE}` } } },
     MuiAppBar: { styleOverrides: { root: { border: 0, borderBottom: `1px solid ${LINE}` } } },
+    // The default row line is too faint to tell one product from the next.
+    MuiTableCell: { styleOverrides: { root: { borderBottom: '1px solid #cfd2da', paddingTop: 12, paddingBottom: 12 }, head: { fontWeight: 700 } } },
     MuiMenu: { defaultProps: { elevation: 4 } },
+    MuiOutlinedInput: { styleOverrides: { root: { backgroundColor: '#ffffff' } } },
   },
 })

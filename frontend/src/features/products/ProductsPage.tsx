@@ -5,12 +5,11 @@ import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { useAsync } from '../../lib/useAsync'
 import { getCategories, searchProducts, type ProductFilters } from './api'
-import { Hero } from './Hero'
 import { ProductCard } from './ProductCard'
 import { ProductFiltersBar } from './ProductFiltersBar'
 
 const FILTER_KEYS = ['name', 'categoryId', 'minPrice', 'maxPrice'] as const
-const COLUMNS = { xs: 12, sm: 6, md: 4, lg: 3 }
+const COLUMNS = { xs: 12, sm: 6, lg: 4 }
 
 /** Filters live in the URL, so refresh, back and shared links keep them. */
 export function ProductsPage() {
@@ -25,7 +24,7 @@ export function ProductsPage() {
 
   const categories = useAsync(getCategories, 'categories')
   const products = useAsync(() => searchProducts(filters), params.toString())
-  const browsing = !filters.page && FILTER_KEYS.every((key) => !filters[key])
+  const category = categories.data?.find((item) => String(item.id) === filters.categoryId)
 
   const updateFilters = (next: ProductFilters) => {
     const query = new URLSearchParams()
@@ -36,14 +35,16 @@ export function ProductsPage() {
 
   return (
     <Box>
-      {browsing ? <Hero /> : <Typography variant="h4" component="h1" sx={{ mb: 2 }}>Products</Typography>}
+      <Typography variant="h4" component="h1" sx={{ mb: 3 }}>{category?.name ?? 'All products'}</Typography>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { md: '240px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
       <ProductFiltersBar value={filters} categories={categories.data ?? []} onChange={updateFilters} />
+      <Box>
 
       {products.loading && (
-        <Grid container spacing={3} role="status" aria-label="Loading products">
+        <Grid container spacing={2} role="status" aria-label="Loading products">
           {[0, 1, 2, 3].map((index) => (
             <Grid key={index} size={COLUMNS}>
-              <Skeleton variant="rounded" sx={{ height: 'auto', aspectRatio: '5 / 4' }} />
+              <Skeleton variant="rounded" sx={{ height: 'auto', aspectRatio: '4 / 3' }} />
               <Skeleton sx={{ mt: 1.5 }} width="40%" />
               <Skeleton width="75%" />
             </Grid>
@@ -59,7 +60,7 @@ export function ProductsPage() {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {products.data.totalElements} {products.data.totalElements === 1 ? 'product' : 'products'}
           </Typography>
-          <Grid container spacing={3} rowSpacing={4}>
+          <Grid container spacing={2}>
             {products.data.content.map((product) => (
               <Grid key={product.id} size={COLUMNS}>
                 <ProductCard product={product} />
@@ -74,6 +75,8 @@ export function ProductsPage() {
           )}
         </>
       )}
+      </Box>
+      </Box>
     </Box>
   )
 }

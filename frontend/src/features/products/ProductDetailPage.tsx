@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { Loader } from '../../components/Loader'
-import { ProductArt } from '../../components/ProductArt'
+import { ProductImage } from '../../components/ProductImage'
 import { formatPrice } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 import { useCart } from '../../providers/CartProvider'
@@ -31,13 +31,13 @@ export function ProductDetailPage() {
     <Box>
       <Button component={RouterLink} to="/" startIcon={<ArrowBackIcon />} sx={{ mb: 2 }}>Back to products</Button>
       <Box sx={{ display: 'grid', gridTemplateColumns: { md: '1.1fr 1fr' }, gap: { xs: 3, md: 6 }, alignItems: 'start' }}>
-        <ProductArt name={item.name} category={item.category.name} sx={{ borderRadius: 2 }} />
+        <ProductImage name={item.name} width={1100} sx={{ borderRadius: 1, border: 1, borderColor: 'divider' }} />
         <Box>
           <Typography color="text.secondary">
             {item.category.name}{item.type === 'DIGITAL' && ', digital download'}
           </Typography>
           <Typography variant="h4" component="h1" gutterBottom>{item.name}</Typography>
-          <Typography variant="h4" component="p" color="primary" sx={{ mb: 2 }}>{formatPrice(item.price)}</Typography>
+          <Typography variant="h4" component="p" sx={{ mb: 2 }}>{formatPrice(item.price)}</Typography>
           <Typography sx={{ mb: 3, maxWidth: '60ch' }}>{item.description}</Typography>
           <Paper sx={{ p: 3 }}>
             {added && <Alert severity="success" sx={{ mb: 2 }}>Added to your cart.</Alert>}
